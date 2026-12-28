@@ -1,6 +1,6 @@
 # Small Language Models as Short-Answer Graders
 
-Code, results and report for the DS Lab II project *"Small Language Models as Short-Answer Graders: Fine-Tuning on Teacher Scores versus Distillation from an LLM Judge"* (Nuray Nazarli, ELTE; supervisors Arafat Md Easin and Prof. Enamul Hoque Prince).
+Code, results and report for the DS Lab II project *"Small Language Models as Short-Answer Graders: Fine-Tuning on Teacher Scores versus Distillation from an LLM Judge"* (Nuray Nazarli, ELTE; supervisor Arafat Md Easin).
 
 The study compares three ways to grade short student answers with small language models (SLMs):
 
