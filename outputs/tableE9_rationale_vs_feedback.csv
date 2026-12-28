@@ -1,0 +1,9 @@
+Judge,Split,Judge score,n,ROUGE-L own feedback,ROUGE-L other answer (control),p (Wilcoxon),rationale words
+Qwen3-14B,Unseen answers,judge score = human,681,0.262,0.218,0.0,23.188
+Qwen3-14B,Unseen answers,judge score ≠ human,299,0.215,0.197,0.006,25.344
+Qwen3-14B,Unseen questions,judge score = human,392,0.254,0.225,0.0,26.005
+Qwen3-14B,Unseen questions,judge score ≠ human,373,0.222,0.21,0.01,27.367
+Phi-4,Unseen answers,judge score = human,706,0.276,0.226,0.0,24.217
+Phi-4,Unseen answers,judge score ≠ human,274,0.229,0.215,0.011,26.745
+Phi-4,Unseen questions,judge score = human,489,0.288,0.25,0.0,26.62
+Phi-4,Unseen questions,judge score ≠ human,276,0.252,0.231,0.001,28.732

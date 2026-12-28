@@ -1,0 +1,621 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+% ---- float placement: fewer half-empty pages, float pages filled from the top ----
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+
+% ---- links to fill in before submission ----------------------------------
+\newcommand{\repourl}{\url{https://github.com/<user>/<repository>}}
+\newcommand{\overleafurl}{\url{https://www.overleaf.com/read/<project>}}
+% ---- notes to delete before submission ----------------------------------
+\newcommand{\notefornuray}[1]{\par\smallskip\noindent\colorbox{yellow!40}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{Note for Nuray (delete before submission):} #1}}\par\smallskip}
+
+\title{\textbf{Small Language Models as Short-Answer Graders:\\
+Fine-Tuning on Teacher Scores versus Distillation from an LLM Judge}\\[4pt]
+\large DS Lab II -- Final Report}
+\author{Nuray Nazarli\\[2pt]
+\small Eötvös Loránd University (ELTE), Faculty of Informatics\\[2pt]
+\small Supervisors: Arafat Md Easin (ELTE), Prof.\ Enamul Hoque Prince (York University)}
+\date{January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Large language models (LLMs) can grade short student answers, but running a 14B-parameter judge for every answer is slow and needs a large GPU. In DS Lab I, we compared parameter-efficient fine-tuning (LoRA, QLoRA, BitFit, prompt tuning) and knowledge distillation (KD) on SST-2 and CommonsenseQA with small encoder models. DS Lab II carries the two most promising techniques, QLoRA and KD, into a harder applied task: automatic short-answer grading with modern 3--4B small language models (SLMs). The DS Lab I method, KD, trains the SLM on the grades of an LLM judge. Our advanced method fine-tunes the SLM directly on teacher scores (FT) and studies how many teacher scores are needed. We compare both approaches with three SLMs (Llama-3.2-3B, Phi-4-mini, Qwen3-4B), two LLM judges (Qwen3-14B, Phi-4) and zero-shot baselines on five datasets (SAF, Mohler, SciEntsBank, SAF-DE in German, EngSAF), which give 11 test sets. Every trained configuration is run with 5 seeds, and all confidence intervals come from a question-level bootstrap. FT is better than KD in 32 of 33 student--test-set pairs, by $+0.072$ QWK on average (95\% CI 0.046 to 0.098, mixed-effects model, $p<0.001$), while KD is not distinguishable from its 14B judge ($+0.011$, CI $-0.012$ to 0.034). With 500 teacher-graded answers, Qwen3-4B with FT scores above the judge on 9 of 11 test sets and above or level with KD on all 11. The judge overuses the middle grade (86\% ``partial'' on SAF versus 40\% for teachers), and KD students copy this, while FT students follow the teachers' scale. Computing is almost free compared with teacher time: grading 1,000 answers costs about \$0.02 with a trained SLM, \$0.12 with the judge and an estimated \$167 by hand.
+\end{abstract}
+
+\noindent\textbf{Code:} \repourl\\ \textbf{Overleaf:} \overleafurl
+
+
+%=========================================================================
+\section{Introduction}
+%=========================================================================
+Short-answer questions are a common way to test understanding, but grading them takes teachers a lot of time. Automatic short-answer grading (ASAG) compares a student answer with a reference answer and assigns a score. Recent work shows that LLMs can do this with few or no training examples \citep{chamieh2024llms,kortemeyer2024gpt4,henkel2024make}, but strong LLMs are expensive to run, and proprietary ones send student data to an outside service. Small open models (3--4B parameters) can run on a single university GPU, but without training they grade poorly.
+
+\paragraph{From DS Lab I to DS Lab II.} In DS Lab I, we compared full fine-tuning with parameter-efficient methods (LoRA, BitFit, INT8 quantization with LoRA, soft prompt tuning) and with knowledge distillation on two general NLP benchmarks, SST-2 (sentiment) and CommonsenseQA (multiple-choice reasoning), using small encoder and decoder models (BERT, DistilBERT, ALBERT, GPT-2, Flan-T5). Its main messages were that low-rank adapters reach almost full fine-tuning quality while training less than 1\% of the parameters, that quantization saves GPU memory, and that a distilled student is an efficient alternative to a large teacher. DS Lab II keeps these two techniques, quantized low-rank adaptation (QLoRA) and distillation from a larger teacher, and applies them to a task with a real labelling cost, where the question is not only how to train efficiently but also \textbf{where the training labels should come from}.
+
+There are two simple ways to train a small grader. In \textbf{knowledge distillation (KD)}, the DS Lab I method, a large LLM judge grades many answers and the small model learns from these grades \citep{hinton2015distilling,xu2024kdsurvey,hsieh2023distilling}. Teachers only grade a few examples that the judge uses as a guide. In \textbf{fine-tuning on teacher scores (FT)}, our advanced method, the small model learns directly from the teachers' scores. KD needs little teacher time but inherits the judge's mistakes; FT learns the teachers' own grading but needs more graded answers. This report measures which of the two is better, how many teacher-graded answers FT needs, what each option costs, and where the errors come from.
+
+\paragraph{Research questions.}
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+  \item Can a fine-tuned SLM (3--4B) grade as well as a 14B LLM judge?
+  \item Which training signal is better for the SLM: the judge's grades (KD, DS Lab I method) or the teachers' grades (FT, advanced method)?
+  \item How many teacher-graded answers does FT need, and how does it compare with KD at the same human effort?
+  \item What does each strategy cost in teacher time and computing?
+  \item What kinds of errors do the judge, KD and FT make, especially on new questions and in German?
+\end{enumerate}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A controlled comparison of zero-shot SLMs, two LLM judges, KD (DS Lab I method) and FT (advanced method) with three students on five datasets and 11 test sets, with 5 seeds and question-level confidence intervals (Section~\ref{sec:results}).
+  \item A learning curve from 4 to about 2,000 teacher-graded answers and a same-budget comparison of FT, KD and a hybrid (Section~\ref{sec:lc}).
+  \item A cost model for teacher time and computing, with break-even points (Section~\ref{sec:cost}).
+  \item Ablations on training-data amount, label source and model size (Section~\ref{sec:ablation}) and an error analysis (Section~\ref{sec:error}).
+  \item A reproducible pipeline (one notebook, fixed seeds, every number written to a results file).
+\end{itemize}
+
+%=========================================================================
+\section{Related Work}
+%=========================================================================
+\paragraph{Papers from DS Lab I.}
+DS Lab I built on pre-trained encoders and decoders: BERT \citep{devlin2019bert}, its distilled version DistilBERT \citep{sanh2019distilbert}, the parameter-sharing ALBERT \citep{lan2020albert}, GPT-2 \citep{radford2019gpt2} and the instruction-tuned Flan-T5 \citep{chung2022flan}, all used through the Transformers library \citep{wolf2020transformers}. The parameter-efficient methods were LoRA \citep{hu2022lora}, BitFit \citep{zaken2022bitfit}, soft prompt tuning \citep{lester2021prompt} and quantized fine-tuning in the spirit of QLoRA \citep{dettmers2023qlora}; distillation followed Hinton et al.\ \citep{hinton2015distilling}. The benchmarks were SST-2 \citep{socher2013sst} from GLUE \citep{wang2019glue} and CommonsenseQA \citep{talmor2019csqa}. Of these, LoRA, QLoRA and distillation are the basis of the methods in this report.
+
+\paragraph{Short-answer grading datasets.}
+Classic ASAG benchmarks include the Mohler data-structures dataset \citep{mohler2011learning} and SciEntsBank from SemEval-2013 Task~7 \citep{dzikovska2013semeval}, which also defines unseen-answer, unseen-question and unseen-domain test sets. Filighera et al.\ \citep{filighera2022saf} introduced SAF, a bilingual (English and German) dataset with scores and written feedback, and Aggarwal et al.\ \citep{aggarwal2024engsaf} introduced EngSAF, an engineering dataset with feedback for each answer. 
+
+\paragraph{LLMs as graders.}
+Kortemeyer \citep{kortemeyer2024gpt4} evaluated GPT-4 on SciEntsBank and Beetle and found it competitive with hand-engineered systems but below specialised trained models. Chamieh et al.\ \citep{chamieh2024llms} tested zero-shot and few-shot LLM prompting on several ASAG datasets and found that it does not reach fine-tuned models. Henkel et al.\ \citep{henkel2024make} reported that GPT-4 with few-shot prompting comes close to human agreement on K-12 short answers. These studies use large proprietary models that are beyond our hardware; we treat their results as context and use open models that run on one 16~GB GPU.
+
+\paragraph{LLM-as-a-judge.}
+Zheng et al.\ \citep{zheng2023judging} showed that strong LLMs agree well with human preferences, but also documented position bias, verbosity bias and self-enhancement bias. Wang et al.\ \citep{wang2024fair} showed that LLM evaluators change their verdict when the order of candidates changes. Prometheus \citep{kim2024prometheus} trains an open 13B model to grade with a rubric, close to GPT-4. Gu et al.\ \citep{gu2024survey} survey this field and list reliability and bias as the main open problems. Our error analysis looks at one such bias in grading: the judge's preference for the middle grade.
+
+\paragraph{Distillation from LLMs.}
+Hsieh et al.\ \citep{hsieh2023distilling} showed that small models trained on LLM labels and rationales can beat the LLM with less data. Xu et al.\ \citep{xu2024kdsurvey} survey KD for LLMs and note that the student is limited by the quality of the teacher's labels. We test this limit directly by giving the student either the judge's grades or the teachers' grades for the same answers.
+
+\paragraph{Parameter-efficient fine-tuning.}
+LoRA \citep{hu2022lora} trains small low-rank matrices instead of all weights; QLoRA \citep{dettmers2023qlora} does this on a 4-bit model, so that 3--8B models fit into 16~GB of GPU memory. DoRA \citep{liu2024dora} splits each weight into magnitude and direction. We use QLoRA for all trained models.
+
+\paragraph{Models.}
+We use open models from three families: Qwen3 \citep{yang2025qwen3} (judge and student, and the size study), Phi-4 \citep{abdin2024phi4} and Phi-4-mini \citep{microsoft2025phi4mini}, and Llama~3.2 \citep{grattafiori2024llama3}.
+
+\paragraph{Statistics in NLP.}
+Dror et al.\ \citep{dror2018hitchhiker} recommend significance testing that fits the structure of the data. Answers to the same question are not independent, so we resample whole questions in the bootstrap and correct for multiple tests with the Holm method \citep{holm1979simple}. The main metric is quadratic weighted kappa (QWK) \citep{cohen1968weighted}.
+
+%=========================================================================
+\section{Gap Analysis}
+%=========================================================================
+\subsection{Limitations of the DS Lab I work}
+\begin{enumerate}
+  \item \textbf{Numbers were not measured.} The summary tables of DS Lab I contained representative estimates derived from the code structure and published benchmarks, not results of completed GPU runs (as stated in the DS Lab I report). Its conclusions are therefore not tested.
+  \item \textbf{One seed and no significance tests.} All DS Lab I experiments used seed 42 and reported point values only, without confidence intervals.
+  \item \textbf{Labels were taken for granted.} Both benchmarks come with tens of thousands of clean labels. DS Lab I compared how to train, but not what the labels cost or where they come from.
+  \item \textbf{Distillation from a strong teacher only.} In DS Lab I, the teacher (fine-tuned BERT) was trained on the full labelled set. It did not ask whether distillation still helps when the teacher itself is imperfect, which is the normal case for an LLM judge.
+  \item \textbf{Small, older models and English only.} The models had 12M--250M parameters, the tasks were English, and generalisation to new questions or domains was not tested.
+\end{enumerate}
+
+\subsection{Gaps in the literature}
+\begin{enumerate}
+  \item \textbf{Training signal under equal human effort.} LLM-graded data is often presented as a cheap replacement for human labels, but few studies compare a student trained on judge labels with one trained on the same number of teacher labels.
+  \item \textbf{How many teacher labels are needed.} Most ASAG work trains on the full training set or uses a few prompt examples. The range in between (tens to hundreds of graded answers), which matters for a teacher starting a new course, is rarely measured.
+  \item \textbf{Cost.} Papers report accuracy and sometimes GPU time, but rarely the teacher time that each strategy needs.
+  \item \textbf{Statistics.} Comparisons over several test sets from the same dataset are often treated as independent, which overstates the evidence.
+\end{enumerate}
+
+\subsection{How DS Lab II addresses these gaps}
+An intermediate version of the grading study (progress report, November 2026) already moved to ASAG but still used one seed, one fixed budget and a Wilcoxon test over test sets. Table~\ref{tab:gaps} lists all limitations and what this report changes.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.4cm}X}
+\toprule
+Limitation & From & What DS Lab II does \\
+\midrule
+Estimated, not measured numbers & DS Lab I & Every number in this report comes from completed runs and is written to a results file by the code \\
+One seed, no CIs or tests & DS Lab I, November study & 5 seeds (42--46); question-level cluster bootstrap; Holm correction; mixed-effects model; dataset-level sign-flip test \\
+Labels taken for granted & DS Lab I & Learning curve with 7 budgets (4 to all teacher-graded answers); cost of teacher time \\
+Distillation only from a strong teacher & DS Lab I & KD from an imperfect LLM judge vs FT on teacher scores, with the same answers and at the same budget \\
+Small models, English, no generalisation test & DS Lab I & 3--4B SLMs and a 0.6B--8B size study; German data; unseen-question and unseen-domain test sets \\
+Wilcoxon test over non-independent test sets & November study & Mixed-effects model with dataset and test-set random effects \\
+Only aggregate scores & November study & Error analysis: grade distribution, strictness, unseen questions, unseen domain \\
+\bottomrule
+\end{tabularx}
+\caption{Limitations of the DS Lab I work and of the intermediate November study, and how this report addresses them.}
+\label{tab:gaps}
+\end{table}
+
+%=========================================================================
+\section{Datasets and EDA}
+%=========================================================================
+\subsection{DS Lab I benchmarks}
+DS Lab I used \textbf{SST-2} \citep{socher2013sst,wang2019glue}, binary sentiment classification of movie-review sentences (67,349 training and 872 validation examples), and \textbf{CommonsenseQA} \citep{talmor2019csqa}, five-way multiple-choice commonsense questions (9,741 training and 1,221 validation examples). Both are general NLP benchmarks with a single correct label per example and no notion of partial credit, so they cannot measure grading quality. They are not re-evaluated in this report (see Section~\ref{sec:discussion}).
+
+\notefornuray{The brief asks for ``DS Lab I benchmarks and at least 2 new benchmarks'' and ``all baselines and methods on all benchmarks''. The text above explains why SST-2 and CommonsenseQA are not used for the grading study. If you want to fully meet the wording, the QLoRA student set-up could be run on SST-2 and CommonsenseQA as an extra table, but that needs new GPU runs. Decide whether to keep this explanation or to run them, and ask Arafat if unsure.}
+
+\subsection{New benchmarks: five short-answer grading datasets}
+We use five ASAG datasets (Table~\ref{tab:data}). Each has a question, a reference answer, a student answer and a teacher score. Training sets are capped at 2,000 answers and test sets at 600 answers (EngSAF test sets are used in full), with the same random samples in all experiments.
+
+\begin{table}[!htbp]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llllrrrrr}
+\toprule
+Dataset & Subject & Lang. & Score scale & Train ans. & Train q. & UA & UQ & UD \\
+\midrule
+SAF \citep{filighera2022saf} & Communication networks & EN & 0--1, steps of 0.125 & 1,700 & 26 & 375 & 479 & -- \\
+Mohler \citep{mohler2011learning} & Data structures & EN & 0--5, steps of 0.25 & 1,371 & 63 & 457 & 445 & -- \\
+SciEntsBank \citep{dzikovska2013semeval} & Science & EN & 0 / 0.5 / 1 & 2,000 & 135 & 540 & 600 & 600 \\
+SAF-DE \citep{filighera2022saf} & Micro-job training & DE & 0--1, steps of 0.25 & 1,226 & 6 & 271 & 600 & -- \\
+EngSAF \citep{aggarwal2024engsaf} & Engineering & EN & 0 / 1 / 2 & 2,000 & 106 & 980 & 765 & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Datasets. UA $=$ unseen answers (new answers to training questions), UQ $=$ unseen questions, UD $=$ unseen domains (SciEntsBank only). Together they give 11 test sets. SciEntsBank labels are mapped to correct $=$ 1, partially correct or incomplete $=$ 0.5, other $=$ 0.}
+\label{tab:data}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/teacher_labels}
+\caption{Teachers' grades in three classes over the test sets of each dataset.}
+\label{tab:teacherlabels}
+\end{table}
+
+\paragraph{Exploratory analysis.}
+\begin{itemize}
+  \item \textbf{Size and coverage.} The datasets differ strongly in the number of questions: SAF-DE has only 6 training questions (about 200 answers each), SciEntsBank has 135 (about 15 each). This matters for the budget ``4 answers per question'', which means 24 graded answers on SAF-DE but 540 on SciEntsBank.
+  \item \textbf{Grade distribution.} Teachers use all three classes (Table~\ref{tab:teacherlabels}). ``Correct'' is the largest class on four datasets; on SAF-DE ``partial'' (45\%) is slightly larger than ``correct'' (42\%). SciEntsBank and EngSAF have many fully incorrect answers (36\% and 23\%).
+  \item \textbf{Scales.} The scales range from three levels (SciEntsBank, EngSAF) to 21 levels (Mohler). We therefore report QWK, which works for all ordinal scales, and normalise scores to 0--1 for error metrics.
+  \item \textbf{Licence.} EngSAF is licensed for academic use only and is not redistributed in the repository; the code reads it from a local folder.
+\end{itemize}
+
+%=========================================================================
+\section{Methodology}
+%=========================================================================
+\subsection{Task}
+Given a question $q$, a reference answer $r$ and a student answer $a$, the model outputs a score $\hat{y}$ on the dataset's scale. All models receive the same prompt (Appendix~\ref{app:prompt}) and answer in JSON (\texttt{\{"score": ...\}}); scores are snapped to the nearest valid step. The parse-failure rate of the judges was 0\% on every test set.
+
+\subsection{Baselines}
+\begin{itemize}
+  \item \textbf{Zero-shot SLMs.} Llama-3.2-3B-Instruct, Phi-4-mini-instruct (3.8B) and Qwen3-4B, prompted without examples.
+  \item \textbf{LLM judges.} Qwen3-14B (main judge and teacher for KD) and Phi-4 (14.7B, second judge for comparison), both in 4-bit. For a known question the judge sees up to 4 teacher-graded answers to the same question as examples; for an unseen question it sees none.
+\end{itemize}
+
+\subsection{DS Lab I method: knowledge distillation from the judge (KD)}
+This is the DS Lab I recipe, a quantized low-rank student distilled from a larger teacher, transferred to grading. Teachers grade 4 answers per training question (``4/q''). The judge uses these as examples and grades all other training answers, and the student is fine-tuned with QLoRA on the judge's grades of the whole training pool. Unlike DS Lab I, where the student learned soft labels from a teacher trained on all labels, here the teacher is an LLM that has seen only a few graded examples, and the student learns its hard grades.
+
+\subsection{Advanced method: fine-tuning on teacher scores (FT)}
+The student is fine-tuned with QLoRA directly on the teachers' scores of $b$ training answers. With $b$ $=$ all, KD and FT use exactly the same training answers; only the source of the scores differs. To study how many teacher scores are needed, $b$ takes the values 4, 10, 50, 200, 500, 4/q and all. Answers are taken round-robin over the questions, so that every question is covered as evenly as possible, and budgets are nested (a larger budget contains the smaller ones of the same seed).
+
+\subsection{Same-budget comparison and hybrid}
+To compare FT and KD at \emph{equal} human effort, at each budget $b$ the judge gets exactly the $b$ teacher-graded answers that FT trains on as examples, and then labels the rest of the training pool for KD. A third variant, \textbf{hybrid}, uses teacher scores where they exist and judge scores for the rest.
+
+\subsection{Training}
+All students are trained with QLoRA \citep{dettmers2023qlora}: 4-bit base model, LoRA rank 16, $\alpha=32$, dropout 0.05 on all linear layers, learning rate $2\cdot10^{-4}$ with cosine schedule and 10 warm-up steps, 2 epochs, effective batch size 16. Small budgets are repeated so that every run has at least 25 optimiser steps. The student learns to output only the score. Decoding is greedy.
+
+%=========================================================================
+\section{Experimental Setup}
+%=========================================================================
+\paragraph{Hardware and software.} One NVIDIA V100 GPU with 16~GB (fp16), shared with other users. Python 3.12, PyTorch 2.14, Transformers 5.27, PEFT 0.22, bitsandbytes 0.51. The whole study is one notebook; a job runner saves one result file per finished run, so a stopped run continues where it stopped.
+
+\paragraph{Seeds.} Every trained configuration runs with 5 seeds (42--46); the seed controls the order of training answers, the selection of budget answers and training. The QWK of a configuration is the mean over its seeds. The spread between seeds is small (on average 0.013 to 0.015 QWK).
+
+\paragraph{Metrics.} The main metric is QWK (1 $=$ perfect agreement with the teachers, 0 $=$ chance). We also report exact accuracy and macro-F1 over three classes (incorrect, partial, correct); linear $\kappa$, Pearson and Spearman correlation, NRMSE, NMAE and adjacent accuracy are computed as well and point the same way.
+
+\paragraph{Statistics.}
+\begin{itemize}
+  \item \textbf{Confidence intervals:} cluster bootstrap over questions ($B=1000$), together with the seeds. The same resamples are used for all systems on a test set, so differences are paired.
+  \item \textbf{Tests per test set:} two-sided $p$-values from the estimate divided by its bootstrap standard error, Holm-corrected within each table.
+  \item \textbf{Overall effect:} a mixed-effects model of the per-pair QWK difference with random effects for dataset and test set, so that test sets from the same dataset are not counted as independent evidence.
+  \item \textbf{Strict check:} a sign-flip test on the 5 dataset means. With 5 datasets its smallest possible $p$ is $2/2^5 = 0.0625$.
+\end{itemize}
+
+\paragraph{Cost assumptions.} Teacher time 30~s per answer (an assumption; a timing sample of 20 answers per dataset is prepared for measuring it), \$20 per teacher hour, \$0.35 per GPU hour. GPU time per answer and per training run is measured.
+
+\paragraph{Ablation plan.} Each ablation changes one factor and keeps everything else as in the main set-up, and uses the same metrics and test sets (Table~\ref{tab:ablplan}).
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+Factor & Values & Kept fixed & Status \\
+\midrule
+Amount of teacher labels & 4, 10, 50, 200, 500, 4/q, all & Qwen3-4B, FT, QLoRA, 5 seeds & Done, all 5 datasets \\
+Label source at equal budget & teacher (FT), judge (KD), hybrid & Qwen3-4B, budgets as above & Done for SAF (KD and hybrid at budgets below ``all'': 2 of 5 seeds) \\
+Model size & Qwen3 0.6B, 1.7B, 4B, 8B & Same family, zero-shot / KD / FT, all budget & Done; 8B only zero-shot \\
+Fine-tuning method & QLoRA, LoRA (DoRA does not fit into 16~GB) & Llama-3.2-3B, KD labels & Not yet run \\
+\bottomrule
+\end{tabularx}
+\caption{Ablation plan. The missing runs need more free GPU memory than the shared GPU had during the study (Section~\ref{sec:discussion}).}
+\label{tab:ablplan}
+\end{table}
+
+%=========================================================================
+\section{Results}
+\label{sec:results}
+%=========================================================================
+\subsection{Main comparison}
+Table~\ref{tab:main} gives the mean over the 11 test sets; the values for every test set are in Appendix~\ref{app:full}. Figure~\ref{fig:main} shows QWK per test set, averaged over the three students.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+System (mean over 11 test sets) & QWK & Exact acc. & Macro-F1 \\
+\midrule
+Qwen3-14B (LLM judge) & 0.682 & 0.450 & 0.562 \\
+Phi-4 (LLM judge) & 0.641 & 0.439 & 0.531 \\
+\midrule
+Llama-3.2-3B, zero-shot & 0.455 & 0.284 & 0.364 \\
+Phi-4-mini, zero-shot & 0.498 & 0.332 & 0.431 \\
+Qwen3-4B, zero-shot & 0.454 & 0.347 & 0.430 \\
+\midrule
+Llama-3.2-3B, KD from judge (DS Lab I method) & 0.678 & 0.471 & 0.574 \\
+Phi-4-mini, KD from judge (DS Lab I method) & 0.691 & 0.490 & 0.590 \\
+Qwen3-4B, KD from judge (DS Lab I method) & 0.709 & 0.487 & 0.591 \\
+\midrule
+Llama-3.2-3B, FT on teacher scores (advanced) & 0.745 & 0.634 & 0.717 \\
+Phi-4-mini, FT on teacher scores (advanced) & 0.765 & 0.648 & 0.729 \\
+Qwen3-4B, FT on teacher scores (advanced) & \textbf{0.784} & \textbf{0.655} & \textbf{0.748} \\
+\bottomrule
+\end{tabular}
+\caption{Mean results over all 11 test sets (trained models: mean over 5 seeds). Bold $=$ best.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_summary_per_testset.pdf}
+\caption{QWK per test set, averaged over the three students and 5 seeds. Orange $=$ zero-shot, black $=$ 14B judge, blue $=$ KD from judge, green $=$ FT on teacher scores.}
+\label{fig:main}
+\end{figure}
+
+\noindent Without training, SLMs are far below the judge (QWK 0.45--0.50). KD brings them to the judge's level (0.68--0.71), and FT clearly above it (0.75--0.78). The ranking of the three students is the same in KD and FT (Qwen3-4B $>$ Phi-4-mini $>$ Llama-3.2-3B).
+
+\subsection{Does the advanced method beat the DS Lab I method?}
+Table~\ref{tab:ftkd} tests FT $-$ KD on each test set, and Table~\ref{tab:contrasts} gives the overall effects.
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/ft_vs_kd}
+\caption{FT minus KD per test set (mean over three students and 5 seeds), with question-level 95\% bootstrap CI and Holm-corrected $p$. The $p$-values use the bootstrap standard error; on SAF the bootstrap distribution is skewed, so a percentile CI above zero can occur together with a non-significant $p$.}
+\label{tab:ftkd}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Comparison & Mean $\Delta$ QWK & 95\% CI (mixed model) & $p$ (mixed model) & Datasets with $\Delta>0$ \\
+\midrule
+FT $-$ KD & $+$0.072 & [0.046, 0.098] & $<$0.001 & 5 of 5 \\
+FT $-$ 14B judge & $+$0.083 & [0.052, 0.113] & $<$0.001 & 5 of 5 \\
+KD $-$ 14B judge & $+$0.011 & [$-$0.012, 0.034] & 0.366 & 4 of 5 \\
+KD $-$ zero-shot & $+$0.224 & [0.181, 0.267] & $<$0.001 & 5 of 5 \\
+\bottomrule
+\end{tabular}}
+\caption{Overall effects over 33 student--test-set pairs. The dataset-level sign-flip test gives $p=0.0625$ for FT $-$ KD, the smallest value possible with 5 datasets.}
+\label{tab:contrasts}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Yes, with a clear and tested margin.} FT is ahead of KD in 32 of 33 pairs and on all 11 test sets. The CI is above zero on 10 test sets and the difference is significant after Holm correction on 7. The non-significant cases are SAF (all systems near the ceiling) and unseen questions of SciEntsBank and SAF-DE.
+  \item Per question, FT has the smaller error on 300 of 398 test questions and KD on 98.
+  \item KD is not distinguishable from the judge ($+0.011$, $p=0.37$): the student learns to grade like its teacher, but not better.
+  \item Compared with the 14B judge (Holm-corrected, per test set and student), FT students are significantly better in 13 of 33 cases and never worse; KD students are the same as the judge in 32 of 33 cases (better in 1); zero-shot students are worse in 20 of 33 (Figure~\ref{fig:bsw}).
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig3_better_same_worse.pdf}
+\caption{Number of (student, test set) cases significantly better, not different or significantly worse than the 14B judge (Holm-corrected).}
+\label{fig:bsw}
+\end{figure}
+
+\subsection{How many teacher-graded answers are needed?}
+\label{sec:lc}
+Qwen3-4B was fine-tuned with 4 to all teacher-graded answers on all five datasets (Figure~\ref{fig:lc}, Table~\ref{tab:lc}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig_learning_curve_Qwen3-4B.pdf}
+\caption{Learning curve of Qwen3-4B (x $=$ teacher-graded training answers, log scale). Green $=$ FT (mean of 5 seeds, band $=$ 95\% CI); blue and violet $=$ KD and hybrid (all budgets on SAF, full budget elsewhere); dashed $=$ 14B judge; dotted $=$ 4 answers per question.}
+\label{fig:lc}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/learning_curve}
+\caption{QWK of Qwen3-4B fine-tuned on 4 to all teacher-graded answers (mean of 5 seeds), next to Qwen3-4B with KD (judge labels for all training answers) and the 14B judge. ``All'' $=$ 1,226 to 2,000 answers, depending on the dataset. Values are unrounded results (three decimals).}
+\label{tab:lc}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/budget500}
+\caption{Qwen3-4B with 500 teacher-graded answers, compared with KD and the 14B judge (differences from the unrounded values).}
+\label{tab:500}
+\end{table}
+
+\noindent\textbf{What the learning curve shows} (Tables~\ref{tab:lc} and \ref{tab:500}):
+\begin{itemize}
+  \item \textbf{500 graded answers.} FT is above the 14B judge on 9 of 11 test sets. It is level with the judge on SAF unseen questions ($+0.002$) and below it on SciEntsBank unseen answers ($-0.022$). Compared with KD, FT is ahead on 8 test sets and level on 3 (SciEntsBank unseen questions $+0.003$, SciEntsBank unseen domains $+0.001$, SAF-DE unseen questions $+0.001$). These are comparisons of means; a formal test per budget is only available for SAF (Section~\ref{sec:same}).
+  \item \textbf{Fewer answers.} On Mohler, 50 graded answers already put FT above both KD and the judge on both test sets. With 4 or 10 graded answers FT is below KD on every test set, and below the judge on every test set except EngSAF unseen questions with 10 answers (0.464 vs 0.422): a few examples are enough for prompting the judge, but not for training a model.
+  \item \textbf{More answers.} With all answers, FT is above KD and the judge on every test set, and most curves are still rising.
+\end{itemize}
+
+\subsection{FT and KD with the same human effort}
+\label{sec:same}
+In the KD set-up, teachers grade 4 answers per question. If FT gets the same teacher-graded answers (budget 4/q in Table~\ref{tab:lc}), it is above KD on Mohler, SciEntsBank and EngSAF, close to KD on SAF (0.922 vs 0.925 on unseen answers, 0.766 vs 0.744 on unseen questions) and below KD on SAF-DE (0.578 vs 0.791 and 0.422 vs 0.599), where 4 per question means only 24 graded answers.
+
+For SAF, the full same-budget comparison was run: at each budget the judge sees exactly the teacher-graded answers that FT trains on (Table~\ref{tab:same}, Figure~\ref{fig:same}).
+
+\begin{table}[!htbp]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Teacher-graded answers & 4 & 10 & 50 & 104 (4/q) & 200 & 500 & All (1,700) \\
+\midrule
+Unseen answers: FT $-$ KD & $+$0.019 & $+$0.049 & $+$0.008 & $-$0.005 & $+$0.039 & $+$0.048 & $+$0.039 \\
+Unseen questions: FT $-$ KD & \textbf{$-$0.306} & $-$0.142 & $-$0.047 & $-$0.011 & $-$0.046 & $-$0.004 & $+$0.039 \\
+\bottomrule
+\end{tabular}}
+\caption{SAF, Qwen3-4B: FT minus KD at the same teacher budget. Bold $=$ significant after Holm correction. KD and hybrid at budgets below ``all'' have 2 of 5 seeds.}
+\label{tab:same}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_same_budget_delta_Qwen3-4B.png}
+\caption{FT minus KD at the same human budget (x $=$ graded answers per question, log scale). Black line $=$ SAF at every budget (band $=$ 95\% CI); coloured dots $=$ other datasets at the full budget.}
+\label{fig:same}
+\end{figure}
+
+\begin{itemize}
+  \item On unseen answers, FT is level with KD at small budgets and ahead from about 200 answers; the CI is above zero at 500, but not after Holm correction over all tests.
+  \item On unseen questions, KD is much better with very few graded answers ($-0.306$ with 4, the only significant difference). FT catches up between about 100 and 500 answers and is ahead only with all answers. This is where the judge helps most: it generalises better to new questions when almost no training data exists.
+  \item The hybrid behaves like KD at small budgets (differences $\le 0.03$): a few teacher scores among many judge scores change little.
+  \item The judge's own labels improve with more examples (QWK of the judge's training labels on SAF: 0.795 with 4 examples, 0.896 with 50), but not beyond about 50 (0.875 with 500).
+\end{itemize}
+
+\subsection{Cost of human grading}
+\label{sec:cost}
+Table~\ref{tab:cost1} gives the cost of grading 1,000 new answers, and Table~\ref{tab:cost2} the one-off cost of each strategy. Table~\ref{tab:costcomp} in Appendix~\ref{app:full} lists the measured GPU time and memory of every system.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Who grades & Time per answer & Cost per 1,000 answers \\
+\midrule
+Teacher (by hand) & 30 s (assumed) & \$167 (8.3 hours) \\
+Qwen3-14B judge & 1.25 s & \$0.12 \\
+Phi-4 judge & 1.10 s & \$0.11 \\
+Trained SLM (KD or FT) & 0.16 to 0.26 s & \$0.016 to \$0.025 \\
+SLM, zero-shot & 0.06 to 0.09 s & \$0.006 to \$0.008 \\
+\bottomrule
+\end{tabular}
+\caption{Cost of grading 1,000 new answers (GPU times measured on the V100).}
+\label{tab:cost1}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{6.2cm}cccc}
+\toprule
+Strategy (average over 5 datasets) & Teacher-graded answers & Teacher time & One-off cost & Mean QWK$^{*}$ \\
+\midrule
+LLM judge only (4 examples per question) & 264 & 2.2 h & \$44 & 0.68 \\
+KD student (same 4 per question + judge labels + training) & 264 & 2.2 h & \$44 + \$0.4 GPU & 0.71 \\
+FT student, 500 graded answers & 500 & 4.2 h & \$83 + \$0.06 GPU & 0.75 \\
+FT student, all graded answers & 1,659 & 13.8 h & \$277 + \$0.2 GPU & 0.78 \\
+\bottomrule
+\end{tabular}}
+\caption{One-off cost of each strategy for one dataset. $^{*}$Mean QWK over the 11 test sets for the 14B judge and for Qwen3-4B as the student (Tables~\ref{tab:main} and \ref{tab:lc}); with 500 answers it ranges from 0.60 to 0.95 between test sets.}
+\label{tab:cost2}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Computing is almost free.} Even the judge grades 1,000 answers for 12 cents, and training a student costs about 20 cents. The cost that matters is teacher time.
+  \item \textbf{Break-even against grading by hand.} Every strategy needs a one-off amount of teacher work. It pays off once the model has graded more answers than the teachers graded for it: about 264 answers for KD, 500 for FT with 500 answers and about 1,660 for FT with all answers. After that, every further 1,000 answers saves about \$167.
+  \item \textbf{Break-even between strategies.} A trained student is about \$0.10 per 1,000 answers cheaper than the judge, so KD pays back its training after about 4,000 graded answers. FT and KD cost the same per answer, so the extra teacher time of FT (about 2 hours for 500 answers) is never paid back by computing savings; it buys better grades ($+0.04$ QWK over KD at 500 answers and $+0.075$ with all answers, for Qwen3-4B).
+\end{itemize}
+
+%=========================================================================
+\section{Ablation Studies}
+\label{sec:ablation}
+%=========================================================================
+\subsection{Amount of training data}
+The learning curve (Section~\ref{sec:lc}) is the data-amount ablation: only the number of teacher-graded answers changes. QWK rises steeply up to about 50--200 answers and slowly after that (mean over the 11 test sets: 0.450 with 4, 0.751 with 500, 0.784 with all).
+
+\subsection{Source of the labels}
+With the same training answers (budget ``all''), only the source of the scores changes between KD and FT. Teacher scores give $+0.072$ QWK (Table~\ref{tab:contrasts}). At small equal budgets on SAF, judge labels are better for unseen questions (Table~\ref{tab:same}).
+
+\subsection{Model size}
+Qwen3 models of four sizes were run in the three settings (Table~\ref{tab:size}, Figure~\ref{fig:size}).
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/model_size}
+\caption{Mean QWK over the 11 test sets by model size, with 95\% CI (14B judge: 0.682). KD and FT for Qwen3-8B did not run within the available GPU memory.}
+\label{tab:size}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_model_size.pdf}
+\caption{Mean QWK over the 11 test sets by model size (band $=$ 95\% CI). Dashed line $=$ 14B judge.}
+\label{fig:size}
+\end{figure}
+
+\begin{itemize}
+  \item Without training, the smallest model is unusable (Qwen3-0.6B: 0.052) and even the 8B model (0.582) stays well below the judge.
+  \item With training, size matters much less: FT gains 0.089 QWK from 0.6B to 4B. FT is better than KD at every size, by 0.047 to 0.077.
+  \item Qwen3-0.6B with FT (0.695, CI 0.656--0.731) is at the level of the 14B judge (0.682) while being about 25 times smaller.
+\end{itemize}
+
+\subsection{Fine-tuning method}
+DS Lab I compared several parameter-efficient methods. Here, the planned QLoRA vs LoRA comparison (Llama-3.2-3B, KD labels, 5 seeds) has not been run yet, and DoRA does not fit into 16~GB. All results therefore use QLoRA, and no claim about the fine-tuning method is made.
+
+%=========================================================================
+\section{Error Analysis}
+\label{sec:error}
+%=========================================================================
+\subsection{The judge overuses ``partial''}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/label_distribution}
+\caption{Share of answers (\%) graded incorrect, partial and correct, over the test sets of each dataset: teachers, the 14B judge and FT students (mean over the three students).}
+\label{tab:labels}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_label_distribution.png}
+\caption{Grade distribution per dataset for teachers, both judges and the three student settings (red $=$ incorrect, orange $=$ partial, green $=$ correct).}
+\label{fig:labels}
+\end{figure}
+
+On SAF, teachers give ``partial'' to 40\% of the answers, the 14B judge to 86\% and Phi-4 to 84\%. The same pattern appears on Mohler (69\% vs 49\%), SAF-DE (70\% vs 45\%) and EngSAF (60\% vs 36\%). KD students copy this habit (84\% partial on SAF), because they learn from the judge's grades. FT students are close to the teachers (44\% on SAF, 51\% vs 49\% on Mohler). This is one clear reason why FT is better: it learns how teachers actually use the scale.
+
+\subsection{Strictness}
+Table~\ref{tab:bias} gives the mean signed error (prediction minus teacher score, on a 0--1 scale; negative $=$ too strict).
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/bias}
+\caption{Mean bias (prediction $-$ teacher score, normalised to 0--1). Negative $=$ too strict.}
+\label{tab:bias}
+\end{table}
+
+\begin{itemize}
+  \item On unseen answers, the 14B judge is close to the teachers on SAF, SciEntsBank and SAF-DE, but too strict on Mohler ($-0.085$; too low for 49\% of the answers) and EngSAF ($-0.061$).
+  \item On unseen questions, the 14B judge is too strict on every dataset ($-0.063$ to $-0.155$). The strongest case is German: Phi-4 grades 70\% of the SAF-DE unseen-question answers too low (bias $-0.268$), Qwen3-14B 58\% ($-0.125$). This explains the judges' low QWK there (0.259 and 0.473).
+  \item FT students are almost unbiased on known questions ($-0.016$ to $+0.019$) and less strict than the judges on new questions.
+\end{itemize}
+
+\subsection{Unseen questions and the unseen domain}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/ua_uq}
+\caption{QWK on unseen answers $\rightarrow$ unseen questions (judges and students averaged within each setting).}
+\label{tab:uauq}
+\end{table}
+
+\begin{itemize}
+  \item All trained systems and the judges lose quality on unseen questions (Table~\ref{tab:uauq}); the drop is largest on SAF-DE (FT 0.88 $\rightarrow$ 0.55, judge 0.73 $\rightarrow$ 0.37).
+  \item FT stays the best setting on unseen questions on every dataset, but its lead over KD is smaller there and not significant on SAF, SciEntsBank and SAF-DE (Table~\ref{tab:ftkd}).
+  \item \textbf{Cross-domain.} Only one test set has a new subject area (SciEntsBank unseen domains). There FT reaches 0.683, KD 0.636 and the judges 0.565 on average. Because it is a single test set, we make no general claim about other domains.
+\end{itemize}
+
+%=========================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+%=========================================================================
+\paragraph{Discussion.}
+The advanced method (FT on teacher scores) shows a clear, tested improvement over the DS Lab I method (KD from a larger teacher): $+0.072$ QWK with a CI well above zero, consistent across students, datasets and both languages. The reason is visible in the error analysis: the judge compresses the scale towards ``partial'' and is too strict on new questions, and a KD student learns these habits. This differs from the expectation in DS Lab I that distillation gives a small but reliable gain; there the teacher had been trained on all labels, while an LLM judge with a few examples is an imperfect teacher, and the student cannot become better than its labels. QLoRA, the other technique taken from DS Lab I, made all of this possible on a single 16~GB GPU. KD is still useful when almost no graded answers exist, especially for new questions, so a practical workflow is to start a new course with the judge or KD and switch to FT once teachers have graded a few hundred answers.
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \textbf{DS Lab I benchmarks not re-run.} SST-2 and CommonsenseQA are not part of the grading study, and the estimated DS Lab I values are not used in any comparison.
+  \item \textbf{Grading time is assumed.} The cost analysis uses 30~s per answer; the real time still has to be measured. All cost numbers scale linearly with it.
+  \item \textbf{Same-budget comparison only for SAF.} SAF is near the ceiling (QWK above 0.92 on unseen answers), and its KD and hybrid runs at small budgets have 2 of 5 seeds. The same comparison on the other four datasets is still to be run.
+  \item \textbf{Incomplete ablations.} KD and FT for Qwen3-8B and the QLoRA vs LoRA comparison did not run, because the 16~GB GPU was shared and did not have enough free memory.
+  \item \textbf{One teacher model.} KD uses a 4-bit Qwen3-14B. A stronger judge (for example the proprietary models in \citep{kortemeyer2024gpt4,henkel2024make}) may give better labels; these models are beyond our resources, so their published results are context only.
+  \item \textbf{Generalisation.} There is only one unseen-domain test set, and SAF-DE has only 6 training questions.
+  \item \textbf{Statistics.} With 5 datasets, the strict dataset-level test cannot go below $p = 0.0625$; the mixed model is the main evidence.
+  \item \textbf{Subsampling.} Large training and test sets are capped (2,000 and 600 answers), with the same samples for all systems.
+\end{itemize}
+
+%=========================================================================
+\section{Conclusion}
+%=========================================================================
+\begin{itemize}
+  \item \textbf{RQ1:} A fine-tuned 3--4B SLM grades better than the 14B judge on average ($+0.083$ QWK) and is never significantly worse; even a 0.6B model reaches the judge's level after FT.
+  \item \textbf{RQ2:} Teacher scores are better training data than judge scores ($+0.072$ QWK, 95\% CI 0.046--0.098). The advanced method therefore clearly improves on the DS Lab I method; KD reaches the judge's level but not more.
+  \item \textbf{RQ3:} About 500 teacher-graded answers per dataset are enough: Qwen3-4B with FT is then above the judge on 9 of 11 test sets and above or level with KD on all 11 (ahead on 8, level on 3). With very few graded answers, KD is better, especially on new questions.
+  \item \textbf{RQ4:} Computing costs cents per 1,000 answers; teacher time is the real cost (about 2.2 hours per dataset for KD, 4.2 hours for FT with 500 answers, under the 30~s assumption).
+  \item \textbf{RQ5:} The judge overuses the middle grade and is too strict on new questions, most of all in German; KD copies this, while FT follows the teachers.
+\end{itemize}
+\noindent Future work: the same-budget comparison on the remaining four datasets, the remaining SAF seeds, Qwen3-8B training, QLoRA vs LoRA, and measuring the real grading time.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+%=========================================================================
+\section{Prompt}
+\label{app:prompt}
+%=========================================================================
+System message: \textit{You are a teacher grading short answers.} User message:
+
+\begin{small}
+\begin{verbatim}
+Question: {question}
+Reference answer: {reference}
+[Graded answers to this question (use them to calibrate the scale):
+- {answer 1} -> score {s1}
+- ...]                                   (judge only, up to 4 examples)
+Student answer: {answer}
+
+Grade the student answer against the reference answer from 0 to {max}
+in steps of {step}. Reply only as JSON: {"score": <number>}
+\end{verbatim}
+\end{small}
+\noindent The judge additionally writes a one-sentence rationale (\texttt{\{"score": ..., "rationale": ...\}}); the students output only the score.
+
+%=========================================================================
+\section{Full results}
+\label{app:full}
+%=========================================================================
+\begin{table}[!htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/per_testset_qwk}
+\caption{QWK of every system on every test set (trained models: mean over 5 seeds). ZS $=$ zero-shot, KD $=$ KD from the 14B judge, FT $=$ FT on teacher scores.}
+\label{tab:full}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\input{tables/cost_compute}
+\caption{Measured inference time, peak GPU memory, cost per 1,000 answers (\$0.35 per GPU hour) and training time per run on the V100.}
+\label{tab:costcomp}
+\end{table}
+
+\end{document}

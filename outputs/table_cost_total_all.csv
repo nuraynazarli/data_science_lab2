@@ -1,0 +1,4 @@
+Strategy,human-graded answers,human $,compute $ (one-off),one-off $,$ per new answer,QWK,break-even vs judge (answers)
+LLM judge only,264.2,44.03333,0.0,44.03333,0.00012,0.6821,
+KD student,264.2,44.03333,0.40911,44.44245,2e-05,0.69277,3955.4201
+FT student (all human grades),1659.4,276.56667,0.19909,276.76575,2e-05,0.76473,2278641.76798

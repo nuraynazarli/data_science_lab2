@@ -1,0 +1,122 @@
+System,QWK,Linear κ,Pearson r,Spearman ρ,NRMSE,NMAE,Exact acc.,Adjacent acc.,Macro-F1,Dataset,Split
+Qwen3-14B (LLM judge),0.928,0.744,0.933,0.813,0.196,0.136,0.333,0.661,0.574,SAF (EN),Unseen answers
+Phi-4 (LLM judge),0.921,0.723,0.933,0.79,0.204,0.148,0.331,0.536,0.53,SAF (EN),Unseen answers
+Llama-3.2-3B · Zero-shot,0.843,0.558,0.863,0.581,0.321,0.242,0.075,0.485,0.294,SAF (EN),Unseen answers
+Phi-4-mini · Zero-shot,0.813,0.552,0.839,0.528,0.292,0.215,0.173,0.629,0.316,SAF (EN),Unseen answers
+Qwen3-4B · Zero-shot,0.738,0.467,0.841,0.68,0.266,0.219,0.085,0.459,0.232,SAF (EN),Unseen answers
+Llama-3.2-3B · KD from judge,0.926,0.732,0.937,0.801,0.203,0.142,0.35,0.643,0.596,SAF (EN),Unseen answers
+Phi-4-mini · KD from judge,0.917,0.71,0.928,0.786,0.215,0.152,0.33,0.597,0.534,SAF (EN),Unseen answers
+Qwen3-4B · KD from judge,0.925,0.739,0.935,0.802,0.199,0.137,0.37,0.631,0.601,SAF (EN),Unseen answers
+Llama-3.2-3B · FT on human scores,0.952,0.858,0.953,0.882,0.175,0.084,0.706,0.727,0.769,SAF (EN),Unseen answers
+Phi-4-mini · FT on human scores,0.949,0.857,0.95,0.875,0.186,0.085,0.727,0.754,0.768,SAF (EN),Unseen answers
+Qwen3-4B · FT on human scores,0.964,0.887,0.965,0.909,0.147,0.066,0.755,0.777,0.826,SAF (EN),Unseen answers
+Qwen3-14B (LLM judge),0.757,0.489,0.804,0.647,0.28,0.224,0.163,0.363,0.311,SAF (EN),Unseen questions
+Phi-4 (LLM judge),0.753,0.514,0.823,0.745,0.231,0.186,0.203,0.463,0.289,SAF (EN),Unseen questions
+Llama-3.2-3B · Zero-shot,0.789,0.575,0.791,0.574,0.228,0.173,0.152,0.585,0.384,SAF (EN),Unseen questions
+Phi-4-mini · Zero-shot,0.47,0.375,0.507,0.312,0.272,0.208,0.098,0.605,0.222,SAF (EN),Unseen questions
+Qwen3-4B · Zero-shot,0.394,0.357,0.404,0.3,0.327,0.239,0.136,0.457,0.233,SAF (EN),Unseen questions
+Llama-3.2-3B · KD from judge,0.786,0.569,0.824,0.712,0.217,0.166,0.228,0.566,0.334,SAF (EN),Unseen questions
+Phi-4-mini · KD from judge,0.765,0.568,0.787,0.694,0.225,0.166,0.318,0.541,0.442,SAF (EN),Unseen questions
+Qwen3-4B · KD from judge,0.744,0.528,0.803,0.736,0.231,0.178,0.217,0.517,0.299,SAF (EN),Unseen questions
+Llama-3.2-3B · FT on human scores,0.784,0.643,0.799,0.717,0.223,0.143,0.505,0.557,0.617,SAF (EN),Unseen questions
+Phi-4-mini · FT on human scores,0.802,0.674,0.816,0.736,0.224,0.138,0.534,0.583,0.619,SAF (EN),Unseen questions
+Qwen3-4B · FT on human scores,0.783,0.619,0.797,0.728,0.211,0.139,0.5,0.543,0.584,SAF (EN),Unseen questions
+Qwen3-14B (LLM judge),0.767,0.58,0.828,0.781,0.19,0.118,0.396,0.481,0.661,Mohler (EN),Unseen answers
+Phi-4 (LLM judge),0.757,0.567,0.816,0.767,0.189,0.12,0.35,0.53,0.632,Mohler (EN),Unseen answers
+Llama-3.2-3B · Zero-shot,0.494,0.309,0.525,0.46,0.263,0.181,0.074,0.411,0.318,Mohler (EN),Unseen answers
+Phi-4-mini · Zero-shot,0.571,0.385,0.663,0.66,0.266,0.186,0.144,0.431,0.624,Mohler (EN),Unseen answers
+Qwen3-4B · Zero-shot,0.232,0.162,0.455,0.465,0.469,0.374,0.151,0.16,0.453,Mohler (EN),Unseen answers
+Llama-3.2-3B · KD from judge,0.784,0.583,0.824,0.78,0.172,0.111,0.4,0.444,0.735,Mohler (EN),Unseen answers
+Phi-4-mini · KD from judge,0.758,0.565,0.81,0.78,0.187,0.12,0.392,0.428,0.719,Mohler (EN),Unseen answers
+Qwen3-4B · KD from judge,0.788,0.589,0.842,0.808,0.176,0.113,0.391,0.435,0.682,Mohler (EN),Unseen answers
+Llama-3.2-3B · FT on human scores,0.883,0.737,0.891,0.844,0.11,0.058,0.627,0.627,0.91,Mohler (EN),Unseen answers
+Phi-4-mini · FT on human scores,0.874,0.721,0.878,0.851,0.115,0.062,0.604,0.604,0.908,Mohler (EN),Unseen answers
+Qwen3-4B · FT on human scores,0.91,0.77,0.914,0.877,0.097,0.051,0.641,0.641,0.924,Mohler (EN),Unseen answers
+Qwen3-14B (LLM judge),0.675,0.471,0.802,0.763,0.216,0.147,0.261,0.404,0.454,Mohler (EN),Unseen questions
+Phi-4 (LLM judge),0.589,0.398,0.763,0.726,0.25,0.179,0.274,0.342,0.453,Mohler (EN),Unseen questions
+Llama-3.2-3B · Zero-shot,0.41,0.264,0.536,0.511,0.319,0.22,0.074,0.321,0.229,Mohler (EN),Unseen questions
+Phi-4-mini · Zero-shot,0.495,0.354,0.606,0.605,0.273,0.185,0.209,0.452,0.531,Mohler (EN),Unseen questions
+Qwen3-4B · Zero-shot,0.237,0.168,0.475,0.505,0.455,0.354,0.193,0.209,0.419,Mohler (EN),Unseen questions
+Llama-3.2-3B · KD from judge,0.605,0.439,0.7,0.694,0.226,0.15,0.316,0.378,0.492,Mohler (EN),Unseen questions
+Phi-4-mini · KD from judge,0.639,0.447,0.729,0.689,0.217,0.146,0.338,0.387,0.511,Mohler (EN),Unseen questions
+Qwen3-4B · KD from judge,0.688,0.505,0.776,0.77,0.199,0.129,0.347,0.403,0.516,Mohler (EN),Unseen questions
+Llama-3.2-3B · FT on human scores,0.722,0.568,0.724,0.729,0.15,0.089,0.511,0.511,0.77,Mohler (EN),Unseen questions
+Phi-4-mini · FT on human scores,0.753,0.589,0.757,0.719,0.14,0.082,0.537,0.537,0.843,Mohler (EN),Unseen questions
+Qwen3-4B · FT on human scores,0.796,0.631,0.802,0.774,0.125,0.073,0.538,0.538,0.874,Mohler (EN),Unseen questions
+Qwen3-14B (LLM judge),0.755,0.655,0.76,0.756,0.294,0.158,0.698,0.985,0.686,SciEntsBank (EN),Unseen answers
+Phi-4 (LLM judge),0.664,0.539,0.685,0.684,0.33,0.206,0.598,0.989,0.605,SciEntsBank (EN),Unseen answers
+Llama-3.2-3B · Zero-shot,0.361,0.292,0.429,0.437,0.463,0.326,0.452,0.896,0.428,SciEntsBank (EN),Unseen answers
+Phi-4-mini · Zero-shot,0.563,0.456,0.58,0.578,0.379,0.245,0.552,0.957,0.555,SciEntsBank (EN),Unseen answers
+Qwen3-4B · Zero-shot,0.49,0.364,0.542,0.539,0.375,0.271,0.467,0.991,0.476,SciEntsBank (EN),Unseen answers
+Llama-3.2-3B · KD from judge,0.714,0.613,0.719,0.713,0.316,0.177,0.669,0.977,0.66,SciEntsBank (EN),Unseen answers
+Phi-4-mini · KD from judge,0.733,0.632,0.739,0.734,0.306,0.168,0.682,0.981,0.672,SciEntsBank (EN),Unseen answers
+Qwen3-4B · KD from judge,0.709,0.605,0.717,0.71,0.316,0.18,0.661,0.98,0.656,SciEntsBank (EN),Unseen answers
+Llama-3.2-3B · FT on human scores,0.761,0.68,0.763,0.759,0.299,0.15,0.729,0.971,0.707,SciEntsBank (EN),Unseen answers
+Phi-4-mini · FT on human scores,0.783,0.702,0.786,0.781,0.284,0.139,0.744,0.978,0.724,SciEntsBank (EN),Unseen answers
+Qwen3-4B · FT on human scores,0.772,0.692,0.775,0.771,0.288,0.143,0.736,0.977,0.722,SciEntsBank (EN),Unseen answers
+Qwen3-14B (LLM judge),0.656,0.519,0.683,0.684,0.325,0.21,0.582,0.998,0.593,SciEntsBank (EN),Unseen questions
+Phi-4 (LLM judge),0.595,0.468,0.635,0.634,0.338,0.225,0.553,0.997,0.567,SciEntsBank (EN),Unseen questions
+Llama-3.2-3B · Zero-shot,0.357,0.246,0.423,0.436,0.444,0.332,0.4,0.937,0.383,SciEntsBank (EN),Unseen questions
+Phi-4-mini · Zero-shot,0.615,0.494,0.621,0.62,0.358,0.227,0.577,0.97,0.575,SciEntsBank (EN),Unseen questions
+Qwen3-4B · Zero-shot,0.57,0.446,0.611,0.608,0.344,0.232,0.542,0.995,0.553,SciEntsBank (EN),Unseen questions
+Llama-3.2-3B · KD from judge,0.652,0.542,0.661,0.659,0.335,0.202,0.619,0.977,0.619,SciEntsBank (EN),Unseen questions
+Phi-4-mini · KD from judge,0.693,0.578,0.7,0.695,0.321,0.188,0.641,0.982,0.636,SciEntsBank (EN),Unseen questions
+Qwen3-4B · KD from judge,0.685,0.575,0.692,0.689,0.321,0.189,0.641,0.982,0.641,SciEntsBank (EN),Unseen questions
+Llama-3.2-3B · FT on human scores,0.67,0.581,0.672,0.671,0.342,0.192,0.66,0.957,0.647,SciEntsBank (EN),Unseen questions
+Phi-4-mini · FT on human scores,0.717,0.618,0.72,0.717,0.314,0.174,0.676,0.976,0.666,SciEntsBank (EN),Unseen questions
+Qwen3-4B · FT on human scores,0.707,0.614,0.711,0.71,0.32,0.176,0.676,0.971,0.668,SciEntsBank (EN),Unseen questions
+Qwen3-14B (LLM judge),0.584,0.47,0.602,0.599,0.368,0.239,0.553,0.968,0.558,SciEntsBank (EN),Unseen domains
+Phi-4 (LLM judge),0.546,0.43,0.579,0.577,0.37,0.251,0.522,0.977,0.527,SciEntsBank (EN),Unseen domains
+Llama-3.2-3B · Zero-shot,0.345,0.279,0.42,0.431,0.471,0.334,0.442,0.89,0.411,SciEntsBank (EN),Unseen domains
+Phi-4-mini · Zero-shot,0.569,0.465,0.578,0.577,0.388,0.245,0.567,0.943,0.551,SciEntsBank (EN),Unseen domains
+Qwen3-4B · Zero-shot,0.545,0.416,0.584,0.583,0.372,0.257,0.507,0.98,0.504,SciEntsBank (EN),Unseen domains
+Llama-3.2-3B · KD from judge,0.612,0.504,0.624,0.623,0.368,0.227,0.591,0.955,0.574,SciEntsBank (EN),Unseen domains
+Phi-4-mini · KD from judge,0.647,0.539,0.656,0.651,0.354,0.212,0.614,0.961,0.595,SciEntsBank (EN),Unseen domains
+Qwen3-4B · KD from judge,0.647,0.546,0.658,0.657,0.352,0.208,0.624,0.96,0.607,SciEntsBank (EN),Unseen domains
+Llama-3.2-3B · FT on human scores,0.673,0.588,0.677,0.676,0.354,0.194,0.669,0.944,0.629,SciEntsBank (EN),Unseen domains
+Phi-4-mini · FT on human scores,0.679,0.607,0.681,0.679,0.353,0.186,0.691,0.937,0.651,SciEntsBank (EN),Unseen domains
+Qwen3-4B · FT on human scores,0.696,0.617,0.699,0.696,0.34,0.18,0.692,0.949,0.659,SciEntsBank (EN),Unseen domains
+Qwen3-14B (LLM judge),0.782,0.62,0.792,0.758,0.234,0.149,0.524,0.9,0.683,SAF-DE (DE),Unseen answers
+Phi-4 (LLM judge),0.684,0.539,0.714,0.693,0.267,0.177,0.472,0.856,0.557,SAF-DE (DE),Unseen answers
+Llama-3.2-3B · Zero-shot,0.523,0.34,0.548,0.543,0.319,0.247,0.255,0.827,0.387,SAF-DE (DE),Unseen answers
+Phi-4-mini · Zero-shot,0.484,0.252,0.518,0.427,0.326,0.277,0.129,0.819,0.266,SAF-DE (DE),Unseen answers
+Qwen3-4B · Zero-shot,0.479,0.333,0.592,0.549,0.32,0.241,0.365,0.679,0.456,SAF-DE (DE),Unseen answers
+Llama-3.2-3B · KD from judge,0.772,0.599,0.793,0.764,0.236,0.154,0.513,0.88,0.666,SAF-DE (DE),Unseen answers
+Phi-4-mini · KD from judge,0.778,0.608,0.796,0.765,0.233,0.151,0.517,0.889,0.676,SAF-DE (DE),Unseen answers
+Qwen3-4B · KD from judge,0.791,0.619,0.807,0.771,0.226,0.147,0.514,0.909,0.684,SAF-DE (DE),Unseen answers
+Llama-3.2-3B · FT on human scores,0.87,0.804,0.873,0.868,0.19,0.08,0.783,0.915,0.864,SAF-DE (DE),Unseen answers
+Phi-4-mini · FT on human scores,0.882,0.802,0.882,0.876,0.181,0.081,0.77,0.913,0.863,SAF-DE (DE),Unseen answers
+Qwen3-4B · FT on human scores,0.901,0.83,0.902,0.89,0.166,0.07,0.792,0.937,0.891,SAF-DE (DE),Unseen answers
+Qwen3-14B (LLM judge),0.473,0.265,0.543,0.442,0.304,0.246,0.237,0.8,0.462,SAF-DE (DE),Unseen questions
+Phi-4 (LLM judge),0.259,0.154,0.412,0.389,0.405,0.336,0.167,0.622,0.33,SAF-DE (DE),Unseen questions
+Llama-3.2-3B · Zero-shot,0.291,0.198,0.347,0.362,0.403,0.304,0.245,0.72,0.287,SAF-DE (DE),Unseen questions
+Phi-4-mini · Zero-shot,0.119,0.05,0.167,0.143,0.433,0.368,0.105,0.613,0.21,SAF-DE (DE),Unseen questions
+Qwen3-4B · Zero-shot,0.429,0.251,0.59,0.497,0.313,0.254,0.257,0.733,0.438,SAF-DE (DE),Unseen questions
+Llama-3.2-3B · KD from judge,0.454,0.286,0.549,0.479,0.293,0.229,0.3,0.793,0.437,SAF-DE (DE),Unseen questions
+Phi-4-mini · KD from judge,0.499,0.337,0.575,0.523,0.289,0.217,0.333,0.823,0.466,SAF-DE (DE),Unseen questions
+Qwen3-4B · KD from judge,0.599,0.383,0.637,0.547,0.261,0.199,0.347,0.858,0.558,SAF-DE (DE),Unseen questions
+Llama-3.2-3B · FT on human scores,0.455,0.312,0.503,0.442,0.329,0.244,0.357,0.713,0.552,SAF-DE (DE),Unseen questions
+Phi-4-mini · FT on human scores,0.556,0.411,0.58,0.53,0.296,0.204,0.428,0.796,0.574,SAF-DE (DE),Unseen questions
+Qwen3-4B · FT on human scores,0.65,0.461,0.662,0.573,0.258,0.181,0.439,0.847,0.654,SAF-DE (DE),Unseen questions
+Qwen3-14B (LLM judge),0.704,0.613,0.719,0.714,0.287,0.157,0.695,0.992,0.705,EngSAF (EN),Unseen answers
+Phi-4 (LLM judge),0.718,0.639,0.722,0.713,0.288,0.148,0.72,0.983,0.719,EngSAF (EN),Unseen answers
+Llama-3.2-3B · Zero-shot,0.305,0.255,0.332,0.32,0.393,0.27,0.498,0.961,0.466,EngSAF (EN),Unseen answers
+Phi-4-mini · Zero-shot,0.401,0.34,0.456,0.462,0.369,0.238,0.557,0.966,0.457,EngSAF (EN),Unseen answers
+Qwen3-4B · Zero-shot,0.414,0.334,0.463,0.467,0.354,0.237,0.541,0.986,0.473,EngSAF (EN),Unseen answers
+Llama-3.2-3B · KD from judge,0.668,0.573,0.693,0.686,0.296,0.169,0.669,0.993,0.679,EngSAF (EN),Unseen answers
+Phi-4-mini · KD from judge,0.658,0.567,0.683,0.677,0.302,0.172,0.667,0.989,0.676,EngSAF (EN),Unseen answers
+Qwen3-4B · KD from judge,0.689,0.603,0.711,0.704,0.29,0.159,0.692,0.991,0.703,EngSAF (EN),Unseen answers
+Llama-3.2-3B · FT on human scores,0.811,0.742,0.812,0.8,0.24,0.108,0.791,0.993,0.795,EngSAF (EN),Unseen answers
+Phi-4-mini · FT on human scores,0.808,0.741,0.809,0.799,0.243,0.109,0.791,0.991,0.792,EngSAF (EN),Unseen answers
+Qwen3-4B · FT on human scores,0.826,0.765,0.826,0.815,0.231,0.099,0.81,0.992,0.814,EngSAF (EN),Unseen answers
+Qwen3-14B (LLM judge),0.422,0.328,0.479,0.48,0.376,0.257,0.512,0.974,0.496,EngSAF (EN),Unseen questions
+Phi-4 (LLM judge),0.566,0.495,0.583,0.583,0.328,0.192,0.639,0.976,0.629,EngSAF (EN),Unseen questions
+Llama-3.2-3B · Zero-shot,0.29,0.209,0.347,0.341,0.379,0.275,0.461,0.988,0.412,EngSAF (EN),Unseen questions
+Phi-4-mini · Zero-shot,0.382,0.306,0.436,0.442,0.353,0.238,0.536,0.988,0.433,EngSAF (EN),Unseen questions
+Qwen3-4B · Zero-shot,0.461,0.371,0.524,0.532,0.33,0.216,0.569,0.999,0.488,EngSAF (EN),Unseen questions
+Llama-3.2-3B · KD from judge,0.488,0.378,0.545,0.548,0.378,0.254,0.524,0.968,0.525,EngSAF (EN),Unseen questions
+Phi-4-mini · KD from judge,0.518,0.419,0.565,0.566,0.36,0.232,0.562,0.973,0.562,EngSAF (EN),Unseen questions
+Qwen3-4B · KD from judge,0.529,0.423,0.574,0.58,0.375,0.244,0.55,0.962,0.553,EngSAF (EN),Unseen questions
+Llama-3.2-3B · FT on human scores,0.616,0.536,0.634,0.641,0.356,0.205,0.639,0.951,0.628,EngSAF (EN),Unseen questions
+Phi-4-mini · FT on human scores,0.606,0.518,0.617,0.624,0.362,0.214,0.622,0.951,0.607,EngSAF (EN),Unseen questions
+Qwen3-4B · FT on human scores,0.623,0.531,0.637,0.646,0.355,0.209,0.627,0.956,0.61,EngSAF (EN),Unseen questions

@@ -1,0 +1,5 @@
+Setting,better,same,worse
+Other LLM judge,0,8,3
+Zero-shot,0,13,20
+KD from judge,1,32,0
+FT on human scores,13,20,0

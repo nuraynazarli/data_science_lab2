@@ -1,0 +1,56 @@
+System,bias,CI low,CI high,too strict %,too lenient %,Dataset,Split
+Qwen3-14B (LLM judge),-0.018,-0.054,0.016,42.667,27.733,SAF (EN),Unseen answers
+Phi-4 (LLM judge),-0.006,-0.042,0.034,40.533,27.467,SAF (EN),Unseen answers
+Students · Zero-shot,-0.022,-0.088,0.04,60.444,32.089,SAF (EN),Unseen answers
+Students · KD from judge,-0.007,-0.047,0.033,42.347,26.56,SAF (EN),Unseen answers
+Students · FT on human scores,0.007,-0.007,0.02,15.289,14.347,SAF (EN),Unseen answers
+Qwen3-14B (LLM judge),-0.155,-0.3,-0.041,69.937,13.779,SAF (EN),Unseen questions
+Phi-4 (LLM judge),-0.126,-0.194,-0.075,67.432,12.317,SAF (EN),Unseen questions
+Students · Zero-shot,0.011,-0.088,0.104,57.272,29.854,SAF (EN),Unseen questions
+Students · KD from judge,-0.091,-0.152,-0.05,58.998,15.56,SAF (EN),Unseen questions
+Students · FT on human scores,-0.053,-0.09,-0.009,33.89,14.823,SAF (EN),Unseen questions
+Qwen3-14B (LLM judge),-0.085,-0.108,-0.064,49.453,10.941,Mohler (EN),Unseen answers
+Phi-4 (LLM judge),-0.089,-0.109,-0.07,53.173,11.816,Mohler (EN),Unseen answers
+Students · Zero-shot,-0.196,-0.221,-0.17,72.502,15.171,Mohler (EN),Unseen answers
+Students · KD from judge,-0.079,-0.099,-0.06,48.826,11.758,Mohler (EN),Unseen answers
+Students · FT on human scores,0.014,0.005,0.024,15.594,22.013,Mohler (EN),Unseen answers
+Qwen3-14B (LLM judge),-0.123,-0.157,-0.089,64.27,9.663,Mohler (EN),Unseen questions
+Phi-4 (LLM judge),-0.167,-0.203,-0.13,67.865,4.719,Mohler (EN),Unseen questions
+Students · Zero-shot,-0.216,-0.256,-0.173,72.36,11.76,Mohler (EN),Unseen questions
+Students · KD from judge,-0.105,-0.138,-0.072,54.667,11.97,Mohler (EN),Unseen questions
+Students · FT on human scores,0.004,-0.02,0.026,24.045,23.101,Mohler (EN),Unseen questions
+Qwen3-14B (LLM judge),-0.001,-0.03,0.026,15.185,15.0,SciEntsBank (EN),Unseen answers
+Phi-4 (LLM judge),-0.045,-0.076,-0.016,24.63,15.556,SciEntsBank (EN),Unseen answers
+Students · Zero-shot,-0.083,-0.118,-0.048,31.975,19.012,SciEntsBank (EN),Unseen answers
+Students · KD from judge,0.009,-0.021,0.035,15.901,17.025,SciEntsBank (EN),Unseen answers
+Students · FT on human scores,-0.016,-0.042,0.009,14.728,11.63,SciEntsBank (EN),Unseen answers
+Qwen3-14B (LLM judge),-0.063,-0.107,-0.011,27.167,14.667,SciEntsBank (EN),Unseen questions
+Phi-4 (LLM judge),-0.043,-0.092,0.021,26.5,18.167,SciEntsBank (EN),Unseen questions
+Students · Zero-shot,-0.071,-0.122,-0.008,30.833,18.556,SciEntsBank (EN),Unseen questions
+Students · KD from judge,0.02,-0.029,0.088,16.689,19.944,SciEntsBank (EN),Unseen questions
+Students · FT on human scores,-0.009,-0.069,0.065,17.678,15.244,SciEntsBank (EN),Unseen questions
+Qwen3-14B (LLM judge),-0.026,-0.099,0.034,23.833,20.833,SciEntsBank (EN),Unseen domains
+Phi-4 (LLM judge),0.021,-0.052,0.084,22.0,25.833,SciEntsBank (EN),Unseen domains
+Students · Zero-shot,-0.037,-0.113,0.023,26.778,22.722,SciEntsBank (EN),Unseen domains
+Students · KD from judge,0.042,-0.037,0.103,14.922,24.089,SciEntsBank (EN),Unseen domains
+Students · FT on human scores,0.029,-0.045,0.087,12.467,19.156,SciEntsBank (EN),Unseen domains
+Qwen3-14B (LLM judge),0.042,-0.019,0.094,16.974,30.627,SAF-DE (DE),Unseen answers
+Phi-4 (LLM judge),-0.055,-0.162,0.022,30.996,21.771,SAF-DE (DE),Unseen answers
+Students · Zero-shot,-0.034,-0.121,0.055,44.157,30.873,SAF-DE (DE),Unseen answers
+Students · KD from judge,0.055,-0.003,0.105,16.187,32.349,SAF-DE (DE),Unseen answers
+Students · FT on human scores,0.019,-0.002,0.044,8.389,13.432,SAF-DE (DE),Unseen answers
+Qwen3-14B (LLM judge),-0.125,-0.218,-0.032,57.5,18.833,SAF-DE (DE),Unseen questions
+Phi-4 (LLM judge),-0.268,-0.338,-0.198,70.333,13.0,SAF-DE (DE),Unseen questions
+Students · Zero-shot,-0.2,-0.284,-0.117,62.833,16.944,SAF-DE (DE),Unseen questions
+Students · KD from judge,-0.098,-0.137,-0.058,49.267,18.067,SAF-DE (DE),Unseen questions
+Students · FT on human scores,-0.087,-0.116,-0.058,41.933,17.278,SAF-DE (DE),Unseen questions
+Qwen3-14B (LLM judge),-0.061,-0.083,-0.035,21.224,9.286,EngSAF (EN),Unseen answers
+Phi-4 (LLM judge),0.029,0.006,0.054,11.429,16.531,EngSAF (EN),Unseen answers
+Students · Zero-shot,0.03,-0.002,0.067,21.803,25.0,EngSAF (EN),Unseen answers
+Students · KD from judge,-0.07,-0.094,-0.046,22.946,9.449,EngSAF (EN),Unseen answers
+Students · FT on human scores,0.011,-0.006,0.031,9.068,11.211,EngSAF (EN),Unseen answers
+Qwen3-14B (LLM judge),-0.134,-0.211,-0.024,36.601,12.157,EngSAF (EN),Unseen questions
+Phi-4 (LLM judge),-0.044,-0.089,0.05,22.484,13.595,EngSAF (EN),Unseen questions
+Students · Zero-shot,-0.02,-0.076,0.074,26.318,21.481,EngSAF (EN),Unseen questions
+Students · KD from judge,-0.147,-0.247,-0.034,35.991,9.481,EngSAF (EN),Unseen questions
+Students · FT on human scores,-0.077,-0.211,0.044,24.749,12.322,EngSAF (EN),Unseen questions

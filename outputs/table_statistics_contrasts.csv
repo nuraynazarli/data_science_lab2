@@ -1,0 +1,5 @@
+Comparison,pairs (test set × student),pairs with Δ > 0,test sets,test sets: CI > 0,test sets: CI < 0,mean Δ QWK,CI low (bootstrap),CI high (bootstrap),p (bootstrap),mixed model Δ,mixed CI low,mixed CI high,p (mixed model),model,datasets,datasets with Δ > 0,p (dataset sign-flip)
+FT on human scores − KD from judge,33,32,11,10,0,0.072,0.0623,0.091,0.0,0.072,0.0463,0.0977,0.0,mixed model,5,5,0.0625
+KD from judge − Zero-shot,33,32,11,11,0,0.2237,0.1941,0.248,0.0,0.2237,0.1805,0.2669,0.0,mixed model,5,5,0.0625
+KD from judge − LLM judge,33,16,11,1,2,0.0107,-0.002,0.0357,0.2816,0.0107,-0.0124,0.0338,0.3659,mixed model,5,4,0.1875
+FT on human scores − LLM judge,33,32,11,8,0,0.0826,0.067,0.12,0.0,0.0826,0.0522,0.1131,0.0,mixed model,5,5,0.0625

@@ -1,0 +1,48 @@
+student,budget,n human,comparison,Δ QWK,CI low,CI high,p,p (Holm),verdict,Dataset,Split
+Qwen3-4B,4,4,FT on human scores − KD from judge,0.019,-0.283,0.153,0.875,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,4,4,Hybrid − KD from judge,0.002,-0.004,0.007,0.477,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,4,4,FT on human scores − Hybrid,0.016,-0.29,0.146,0.888,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,10,10,FT on human scores − KD from judge,0.049,-0.055,0.122,0.344,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,10,10,Hybrid − KD from judge,-0.0,-0.002,0.005,0.939,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,10,10,FT on human scores − Hybrid,0.049,-0.059,0.121,0.346,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,50,50,FT on human scores − KD from judge,0.008,-0.005,0.036,0.448,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,50,50,Hybrid − KD from judge,0.005,-0.003,0.013,0.204,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,50,50,FT on human scores − Hybrid,0.003,-0.01,0.031,0.8,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,4pq,104,FT on human scores − KD from judge,-0.005,-0.036,0.006,0.616,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,4pq,104,Hybrid − KD from judge,-0.001,-0.006,0.022,0.919,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,4pq,104,FT on human scores − Hybrid,-0.004,-0.053,0.005,0.771,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,200,200,FT on human scores − KD from judge,0.039,-0.053,0.103,0.382,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,200,200,Hybrid − KD from judge,0.013,0.003,0.022,0.014,0.502,same,SAF (EN),Unseen answers
+Qwen3-4B,200,200,FT on human scores − Hybrid,0.026,-0.063,0.082,0.522,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,500,500,FT on human scores − KD from judge,0.048,0.016,0.105,0.03,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,500,500,Hybrid − KD from judge,0.02,0.011,0.063,0.089,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,500,500,FT on human scores − Hybrid,0.028,0.001,0.058,0.058,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,all,1700,FT on human scores − KD from judge,0.039,0.026,0.136,0.138,1.0,same,SAF (EN),Unseen answers
+Qwen3-4B,4,4,FT on human scores − KD from judge,-0.306,-0.379,-0.195,0.0,0.0,second better,SAF (EN),Unseen questions
+Qwen3-4B,4,4,Hybrid − KD from judge,0.006,-0.016,0.009,0.476,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,4,4,FT on human scores − Hybrid,-0.312,-0.388,-0.178,0.0,0.0,second better,SAF (EN),Unseen questions
+Qwen3-4B,10,10,FT on human scores − KD from judge,-0.142,-0.186,-0.043,0.003,0.099,same,SAF (EN),Unseen questions
+Qwen3-4B,10,10,Hybrid − KD from judge,-0.001,-0.006,0.003,0.497,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,10,10,FT on human scores − Hybrid,-0.14,-0.186,-0.046,0.003,0.113,same,SAF (EN),Unseen questions
+Qwen3-4B,50,50,FT on human scores − KD from judge,-0.047,-0.066,0.038,0.147,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,50,50,Hybrid − KD from judge,-0.007,-0.052,0.002,0.7,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,50,50,FT on human scores − Hybrid,-0.04,-0.068,0.072,0.406,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,4pq,104,FT on human scores − KD from judge,-0.011,-0.026,0.103,0.761,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,4pq,104,Hybrid − KD from judge,0.008,-0.008,0.018,0.217,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,4pq,104,FT on human scores − Hybrid,-0.019,-0.032,0.093,0.608,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,200,200,FT on human scores − KD from judge,-0.046,-0.054,0.043,0.146,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,200,200,Hybrid − KD from judge,-0.022,-0.043,-0.015,0.001,0.034,second better,SAF (EN),Unseen questions
+Qwen3-4B,200,200,FT on human scores − Hybrid,-0.024,-0.033,0.076,0.495,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,500,500,FT on human scores − KD from judge,-0.004,-0.019,0.123,0.929,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,500,500,Hybrid − KD from judge,-0.03,-0.039,0.012,0.033,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,500,500,FT on human scores − Hybrid,0.026,0.014,0.111,0.454,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,all,1700,FT on human scores − KD from judge,0.039,0.025,0.147,0.317,1.0,same,SAF (EN),Unseen questions
+Qwen3-4B,all,1371,FT on human scores − KD from judge,0.122,0.089,0.157,0.0,0.0,first better,Mohler (EN),Unseen answers
+Qwen3-4B,all,1371,FT on human scores − KD from judge,0.108,0.054,0.16,0.0,0.002,first better,Mohler (EN),Unseen questions
+Qwen3-4B,all,2000,FT on human scores − KD from judge,0.063,0.025,0.107,0.003,0.102,same,SciEntsBank (EN),Unseen answers
+Qwen3-4B,all,2000,FT on human scores − KD from judge,0.022,-0.018,0.057,0.25,1.0,same,SciEntsBank (EN),Unseen questions
+Qwen3-4B,all,2000,FT on human scores − KD from judge,0.049,0.014,0.085,0.008,0.3,same,SciEntsBank (EN),Unseen domains
+Qwen3-4B,all,1226,FT on human scores − KD from judge,0.11,0.059,0.168,0.0,0.004,first better,SAF-DE (DE),Unseen answers
+Qwen3-4B,all,1226,FT on human scores − KD from judge,0.051,0.006,0.088,0.08,1.0,same,SAF-DE (DE),Unseen questions
+Qwen3-4B,all,2000,FT on human scores − KD from judge,0.136,0.099,0.174,0.0,0.0,first better,EngSAF (EN),Unseen answers
+Qwen3-4B,all,2000,FT on human scores − KD from judge,0.093,0.059,0.142,0.0,0.001,first better,EngSAF (EN),Unseen questions

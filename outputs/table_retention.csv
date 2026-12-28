@@ -1,0 +1,16 @@
+Dataset,setting,mean,min,max
+SAF (EN),Zero-shot,0.794,0.521,1.043
+SAF (EN),KD from judge,1.003,0.983,1.039
+SAF (EN),FT on human scores,1.037,1.023,1.06
+Mohler (EN),Zero-shot,0.564,0.303,0.744
+Mohler (EN),KD from judge,0.984,0.897,1.028
+Mohler (EN),FT on human scores,1.141,1.07,1.188
+SciEntsBank (EN),Zero-shot,0.747,0.479,0.975
+SciEntsBank (EN),KD from judge,1.024,0.939,1.108
+SciEntsBank (EN),FT on human scores,1.085,1.008,1.191
+SAF-DE (DE),Zero-shot,0.612,0.252,0.905
+SAF-DE (DE),KD from judge,1.045,0.958,1.265
+SAF-DE (DE),FT on human scores,1.15,0.961,1.373
+EngSAF (EN),Zero-shot,0.712,0.433,1.091
+EngSAF (EN),KD from judge,1.083,0.934,1.254
+EngSAF (EN),FT on human scores,1.307,1.147,1.476
